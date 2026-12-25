@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Retail Banking Performance Dashboard</title>
+<meta name="claude:search" content="Trang dashboard hiệu suất cho vay ngân hàng bán lẻ có màn hình đăng nhập giả lập bằng mã nhân viên. Sau khi đăng nhập, người dùng xem các chỉ số khoản vay của riêng mình và lọc theo loại vay, trạng thái. Giao diện thẻ KPI bo tròn, giống slicer trong Power BI.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef0f5;--card:#fff;--ink:#141b3a;--mute:#5d6783;--line:#dfe3ec;--accent:#2347d6;--chip-on:#141b3a;--chip-on-t:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131f;--card:#1a1f33;--ink:#eef1fb;--mute:#9aa4c2;--line:#2b3250;--accent:#7f9bff;--chip-on:#eef1fb;--chip-on-t:#10131f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10131f;--card:#1a1f33;--ink:#eef1fb;--mute:#9aa4c2;--line:#2b3250;--accent:#7f9bff;--chip-on:#eef1fb;--chip-on-t:#10131f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px}
+h1{font-size:clamp(26px,4vw,36px);margin:0 0 8px;letter-spacing:-.5px}
+.sub{color:var(--mute);line-height:1.6;max-width:720px;margin:0 0 22px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px}
+.who b{color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;width:100%;padding:12px;border-radius:10px;font-size:15px}
+.filters{display:flex;flex-wrap:wrap;gap:22px;margin-bottom:22px;align-items:flex-end}
+.fg label{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--chip-on);color:var(--chip-on-t);border-color:var(--chip-on)}
+.chip.clear{border-style:dashed;color:var(--mute);background:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;min-height:132px}
+.card .t{font-size:13px;color:var(--mute)}
+.card .v{font-size:32px;font-weight:800;margin:8px 0 6px;letter-spacing:-.5px}
+.card .v.blue{color:var(--accent)}
+.card .n{font-size:13px;color:var(--mute);line-height:1.45}
+.note{margin-top:18px;font-size:13px;color:var(--mute)}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;width:100%;max-width:380px}
+.box h2{margin:0 0 6px;font-size:22px}
+.box p{margin:0 0 18px;color:var(--mute);font-size:14px;line-height:1.5}
+.box label{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
+.box input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px}
+.err{color:#d23a3a;font-size:13px;min-height:18px;margin:10px 0}
+.hint{margin-top:14px;font-size:12.5px;color:var(--mute);line-height:1.5}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+.charts .panel{margin-top:0}
+.panel h3{margin:0 0 12px;font-size:16px}
+.panel h4{margin:16px 0 4px;font-size:15px}
+.panel p{margin:0;line-height:1.6;font-size:14.5px}
+.mt{color:var(--mute);font-size:13px!important;margin-top:8px!important}
+.lb{font-size:11.5px;fill:var(--mute)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="box">
+    <h2>Đăng nhập nhân viên</h2>
+    <p>Nhập mã nhân viên để xem chỉ số khoản vay do bạn phụ trách.</p>
+    <label for="emp">Employee_ID</label>
+    <input id="emp" placeholder="Ví dụ: E012" autocomplete="off">
+    <label for="pw">Mật khẩu</label>
+    <input id="pw" type="password" placeholder="••••••" autocomplete="off">
+    <div class="err" id="err"></div>
+    <button class="btn primary" id="go">Đăng nhập</button>
+    <div class="hint">Đây là màn hình đăng nhập giả lập để minh họa, chạy hoàn toàn trên trình duyệt và không bảo mật thật. Mã hợp lệ: E001 đến E020, mật khẩu chung 123456.</div>
+  </div>
+</div>
+
+<div id="app" class="wrap hide">
+  <div class="top">
+    <div>
+      <h1>Retail Banking Performance Dashboard</h1>
+      <p class="sub">Theo dõi hoạt động cho vay của nhân viên <b id="empName"></b>, 01/2023 đến 12/2024. Bấm vào các bộ lọc bên dưới để thay đổi toàn bộ trang, giống slicer trong Power BI. Dữ liệu là dữ liệu giả lập, dùng để minh họa.</p>
+    </div>
+    <div class="who"><span>Đang đăng nhập: <b id="who"></b></span><button class="btn" id="out">Đăng xuất</button></div>
+  </div>
+  <div class="filters">
+    <div class="fg"><label>Loan Type</label><div class="chips" id="fType"></div></div>
+    <div class="fg"><label>Loan Status</label><div class="chips" id="fStatus"></div></div>
+    <div class="fg"><label>Năm</label><div class="chips" id="fYear"></div></div>
+    <div class="fg"><label>Quý</label><div class="chips" id="fQ"></div></div>
+    <div class="fg"><div class="chips"><button class="chip clear" id="clr">Xóa bộ lọc</button></div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="t">Total Customers</div><div class="v" id="k1"></div><div class="n">Không đổi theo bộ lọc</div></div>
+    <div class="card"><div class="t">Total Loans</div><div class="v" id="k2"></div><div class="n">Số khoản vay</div></div>
+    <div class="card"><div class="t">Total Loan Amount</div><div class="v blue" id="k3"></div><div class="n">Tổng giá trị giải ngân</div></div>
+    <div class="card"><div class="t">Average Loan Amount</div><div class="v" id="k4"></div><div class="n">Trung bình mỗi khoản</div></div>
+    <div class="card"><div class="t">Borrowers</div><div class="v" id="k5"></div><div class="n">Khách đang có vay, đổi theo lọc</div></div>
+    <div class="card"><div class="t">Overdue Rate</div><div class="v" id="k6"></div><div class="n">Tỷ lệ khoản vay quá hạn</div></div>
+  </div>
+  <div class="charts">
+    <div class="panel"><h3>Giá trị khoản vay theo khách hàng, top 8 (triệu VND)</h3><div id="c1"></div></div>
+    <div class="panel"><h3>Tỷ trọng giá trị khoản vay theo loại</h3><div id="c2"></div></div>
+    <div class="panel"><h3>Số lượng khoản vay theo trạng thái</h3><div id="c3"></div></div>
+    <div class="panel"><h3>Xu hướng giá trị khoản vay theo tháng</h3><div id="c4"></div></div>
+  </div>
+  <div class="panel"><h3>Giá trị khoản vay theo quý của từng năm (t = tỷ, tr = triệu)</h3><div id="c6"></div><div class="tw"><table id="tq"></table></div></div>
+  <div class="panel"><h3>Chi tiết theo loại vay</h3><div class="tw"><table id="tb"></table></div></div>
+  <div class="panel"><h3>Khách hàng theo khu vực</h3><div id="c5"></div><p class="mt">Biểu đồ này lấy từ bảng Customers nên không đổi theo bộ lọc.</p></div>
+  <div class="panel"><h3>Business Insights</h3><div id="ins"></div></div>
+  <div class="note">Mỗi nhân viên chỉ thấy khách hàng và khoản vay được gán cho mã của mình.</div>
+</div>
+
+<script>
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var R=rng(1707),TYPES=['Personal','Mortgage','Auto','Business','Education'],TW=[.30,.15,.20,.20,.15];
+var STAT=['Active','Completed','Overdue'],SW=[.55,.33,.12];
+function pick(a,w){var r=R(),c=0;for(var i=0;i<a.length;i++){c+=w[i];if(r<c)return a[i]}return a[a.length-1]}
+var CUST=[],LOANS=[];
+for(var i=1;i<=300;i++)CUST.push({id:'C'+String(i).padStart(3,'0'),emp:1+Math.floor(R()*20),reg:['Miền Bắc','Miền Trung','Miền Nam'][R()<.3?0:(R()<.286?1:2)]});
+for(var j=1;j<=500;j++){var c=CUST[Math.floor(R()*300)];
+  LOANS.push({cust:c.id,emp:c.emp,type:pick(TYPES,TW),status:pick(STAT,SW),amt:Math.min(3000,Math.round(100-Math.log(1-R())*378)),m:Math.floor(R()*24)});}
+var user=null,fT={},fS={},fY={},fQ={},YEARS=['2023','2024'],QS=['Q1','Q2','Q3','Q4'];
+function $(id){return document.getElementById(id)}
+function fmt(m){return m>=1000?(m/1000).toFixed(1)+' tỷ':Math.round(m)+' triệu'}
+function chips(el,arr,state){el.innerHTML='';arr.forEach(function(v){var b=document.createElement('button');b.className='chip'+(state[v]?' on':'');b.textContent=v;
+  b.onclick=function(){state[v]=!state[v];draw()};el.appendChild(b)})}
+function draw(){
+  chips($('fType'),TYPES,fT);chips($('fStatus'),STAT,fS);chips($('fYear'),YEARS,fY);chips($('fQ'),QS,fQ);
+  var tOn=TYPES.filter(function(x){return fT[x]}),sOn=STAT.filter(function(x){return fS[x]}),yOn=YEARS.filter(function(x){return fY[x]}),qOn=QS.filter(function(x){return fQ[x]});
+  var mine=LOANS.filter(function(l){return l.emp===user});
+  var L=mine.filter(function(l){return(!tOn.length||tOn.indexOf(l.type)>=0)&&(!sOn.length||sOn.indexOf(l.status)>=0)&&(!yOn.length||yOn.indexOf(l.m<12?'2023':'2024')>=0)&&(!qOn.length||qOn.indexOf('Q'+(Math.floor((l.m%12)/3)+1))>=0)});
+  var tot=L.reduce(function(a,l){return a+l.amt},0),seen={};L.forEach(function(l){seen[l.cust]=1});
+  var od=L.filter(function(l){return l.status==='Overdue'}).length;
+  $('k1').textContent=CUST.filter(function(c){return c.emp===user}).length;
+  $('k2').textContent=L.length;
+  $('k3').textContent=L.length?fmt(tot):'0';
+  $('k4').textContent=L.length?fmt(tot/L.length):'0';
+  $('k5').textContent=Object.keys(seen).length;
+  $('k6').textContent=L.length?(100*od/L.length).toFixed(1)+'%':'0%';
+  charts(L,mine);
+}
+var COL=['#2347d6','#12a594','#d9534f','#e6a21a','#8b5cf6'];
+function sum(a){return a.reduce(function(x,l){return x+l.amt},0)}
+function mlab(i){return(1+i%12)+'/'+(2023+Math.floor(i/12))}
+function mx(a){return Math.max.apply(null,a.concat(1))}
+function barH(el,it,f){var m=mx(it.map(function(x){return x.v})),s='<svg viewBox="0 0 420 '+(it.length*30+6)+'" width="100%">';
+  it.forEach(function(x,i){var y=i*30+4,w=Math.round(250*x.v/m);s+='<text x="0" y="'+(y+15)+'" class="lb">'+x.l+'</text><rect x="95" y="'+y+'" width="'+w+'" height="20" rx="4" fill="'+COL[0]+'"/><text x="'+(100+w)+'" y="'+(y+15)+'" class="lb">'+f(x.v)+'</text>'});
+  el.innerHTML=s+'</svg>'}
+function donut(el,it){var t=it.reduce(function(a,x){return a+x.v},0),C=2*Math.PI*70,o=0;
+  if(!t){el.innerHTML='<p class="mt">Không có dữ liệu</p>';return}
+  var s='<svg viewBox="0 0 200 200" width="190" height="190" style="display:block;margin:0 auto"><g transform="rotate(-90 100 100)">';
+  it.forEach(function(x,i){var l=C*x.v/t;s+='<circle cx="100" cy="100" r="70" fill="none" stroke="'+COL[i]+'" stroke-width="34" stroke-dasharray="'+l+' '+(C-l)+'" stroke-dashoffset="'+(-o)+'"/>';o+=l});
+  el.innerHTML=s+'</g></svg><div class="lg">'+it.map(function(x,i){return'<span><i style="background:'+COL[i]+'"></i>'+x.l+' '+(100*x.v/t).toFixed(1)+'%</span>'}).join('')+'</div>'}
+function col(el,it){var m=mx(it.map(function(x){return x.v})),s='<svg viewBox="0 0 420 210" width="100%">';
+  it.forEach(function(x,i){var w=90,g=(420-it.length*w)/(it.length+1),X=g+i*(w+g),h=Math.round(150*x.v/m);
+    s+='<rect x="'+X+'" y="'+(170-h)+'" width="'+w+'" height="'+h+'" rx="5" fill="'+COL[i]+'"/><text x="'+(X+w/2)+'" y="'+(164-h)+'" text-anchor="middle" class="lb">'+x.v+'</text><text x="'+(X+w/2)+'" y="192" text-anchor="middle" class="lb">'+x.l+'</text>'});
+  el.innerHTML=s+'</svg>'}
+function line(el,v){var m=mx(v),p=v.map(function(y,i){return(12+i*16.9).toFixed(1)+','+(168-145*y/m).toFixed(1)}).join(' '),
+  s='<svg viewBox="0 0 420 200" width="100%"><text x="4" y="12" class="lb">Cao nhất: '+fmt(m)+'</text><polyline points="'+p+'" fill="none" stroke="'+COL[0]+'" stroke-width="2.5" stroke-linejoin="round"/>';
+  v.forEach(function(y,i){if(i%6===0)s+='<text x="'+(12+i*16.9)+'" y="192" text-anchor="middle" class="lb">'+mlab(i)+'</text>'});
+  el.innerHTML=s+'</svg>'}
+function charts(L,mine){
+  var bc={};L.forEach(function(l){bc[l.cust]=(bc[l.cust]||0)+l.amt});
+  barH($('c1'),Object.keys(bc).map(function(k){return{l:k,v:bc[k]}}).sort(function(a,b){return b.v-a.v}).slice(0,8),fmt);
+  donut($('c2'),TYPES.map(function(t){return{l:t,v:sum(L.filter(function(l){return l.type===t}))}}));
+  col($('c3'),STAT.map(function(s){return{l:s,v:L.filter(function(l){return l.status===s}).length}}));
+  var mv=[];for(var i=0;i<24;i++)mv.push(0);L.forEach(function(l){mv[l.m]+=l.amt});line($('c4'),mv);
+  qtr(L);
+  $('tb').innerHTML='<tr><th>Loan Type</th><th>Số khoản</th><th>Giá trị</th><th>TB (triệu)</th><th>Quá hạn theo giá trị</th></tr>'+TYPES.map(function(t){
+    var a=L.filter(function(l){return l.type===t}),v=sum(a),o=sum(a.filter(function(l){return l.status==='Overdue'}));
+    return'<tr><td>'+t+'</td><td>'+a.length+'</td><td>'+fmt(v)+'</td><td>'+(a.length?Math.round(v/a.length):0)+'</td><td>'+(v?(100*o/v).toFixed(1):'0.0')+'%</td></tr>'}).join('');
+  var rg={};CUST.filter(function(c){return c.emp===user}).forEach(function(c){rg[c.reg]=(rg[c.reg]||0)+1});
+  barH($('c5'),Object.keys(rg).map(function(k){return{l:k,v:rg[k]}}).sort(function(a,b){return b.v-a.v}),function(x){return x+' khách'});
+  insights(mine,rg)}
+function qtr(L){var v=[[0,0,0,0],[0,0,0,0]],c=[[0,0,0,0],[0,0,0,0]],q,y;
+  L.forEach(function(l){y=l.m<12?0:1;q=Math.floor((l.m%12)/3);v[y][q]+=l.amt;c[y][q]++});
+  var m=mx(v[0].concat(v[1])),s='<svg viewBox="0 0 420 210" width="100%">',sh=function(x){return x>=1000?(x/1000).toFixed(1)+'t':Math.round(x)+'tr'};
+  for(q=0;q<4;q++)for(y=0;y<2;y++){var h=Math.round(140*v[y][q]/m),X=30+q*95+y*38;
+    s+='<rect x="'+X+'" y="'+(170-h)+'" width="34" height="'+h+'" rx="4" fill="'+COL[y]+'"/><text x="'+(X+17)+'" y="'+(164-h)+'" text-anchor="middle" class="lb">'+sh(v[y][q])+'</text>'}
+  for(q=0;q<4;q++)s+='<text x="'+(30+q*95+36)+'" y="192" text-anchor="middle" class="lb">Q'+(q+1)+'</text>';
+  $('c6').innerHTML=s+'</svg><div class="lg"><span><i style="background:'+COL[0]+'"></i>2023</span><span><i style="background:'+COL[1]+'"></i>2024</span></div>';
+  var t='<tr><th>Quý</th><th>Số khoản 2023</th><th>Giá trị 2023</th><th>Số khoản 2024</th><th>Giá trị 2024</th><th>2024 so với 2023</th></tr>';
+  for(q=0;q<4;q++)t+='<tr><td>Q'+(q+1)+'</td><td>'+c[0][q]+'</td><td>'+fmt(v[0][q])+'</td><td>'+c[1][q]+'</td><td>'+fmt(v[1][q])+'</td><td>'+(v[0][q]?((v[1][q]>=v[0][q]?'+':'')+(100*(v[1][q]-v[0][q])/v[0][q]).toFixed(1)+'%'):'-')+'</td></tr>';
+  $('tq').innerHTML=t}
+function insights(M,rg){var el=$('ins');if(!M.length){el.innerHTML='<p class="mt">Chưa có khoản vay.</p>';return}
+  var T=sum(M),n=M.length,p=function(x,y){return(100*x/y).toFixed(1)+'%'};
+  var bt=TYPES.map(function(t){var a=M.filter(function(l){return l.type===t});return{t:t,n:a.length,v:sum(a)}});
+  var tn=bt.slice().sort(function(a,b){return b.n-a.n})[0],tv=bt.slice().sort(function(a,b){return b.v-a.v})[0];
+  var st=STAT.map(function(s){return M.filter(function(l){return l.status===s}).length}),odv=sum(M.filter(function(l){return l.status==='Overdue'}));
+  var y23=sum(M.filter(function(l){return l.m<12})),y24=T-y23,cs={};M.forEach(function(l){cs[l.cust]=(cs[l.cust]||0)+l.amt});
+  var ck=Object.keys(cs).sort(function(a,b){return cs[b]-cs[a]})[0],rk=Object.keys(rg).sort(function(a,b){return rg[b]-rg[a]})[0]||'',
+  yr=y23?' ('+(y24>=y23?'tăng ':'giảm ')+Math.abs(100*(y24-y23)/y23).toFixed(1)+'%)':'';
+  el.innerHTML='<h4>1. Loại khoản vay phổ biến nhất?</h4><p>Theo số lượng: <b>'+tn.t+'</b> ('+tn.n+' khoản, '+p(tn.n,n)+'). Theo giá trị: <b>'+tv.t+'</b> ('+fmt(tv.v)+', '+p(tv.v,T)+').</p>'
+  +'<h4>2. Khách hàng có giá trị vay lớn nhất?</h4><p><b>'+ck+'</b> với '+fmt(cs[ck])+', chiếm '+p(cs[ck],T)+' tổng giá trị.</p>'
+  +'<h4>3. Tình hình theo trạng thái?</h4><p>Active <b>'+p(st[0],n)+'</b>, Completed <b>'+p(st[1],n)+'</b>, Overdue <b>'+p(st[2],n)+'</b> số khoản. Theo giá trị, Overdue là '+p(odv,T)+' ('+fmt(odv)+').</p>'
+  +'<h4>4. Giá trị theo năm?</h4><p>2023: '+fmt(y23)+'. 2024: '+fmt(y24)+yr+'.</p>'
+  +'<h4>5. Khu vực nhiều khách nhất?</h4><p><b>'+rk+'</b> với '+(rg[rk]||0)+' khách.</p>'
+  +'<p class="mt">Insight tính trên toàn bộ danh mục của nhân viên, không đổi theo bộ lọc. Giới hạn: dữ liệu giả lập, số khoản mỗi nhân viên nhỏ nên tỷ lệ dao động mạnh, chưa có doanh thu, chi phí hay số ngày quá hạn.</p>'}
+function login(){
+  var id=$('emp').value.trim().toUpperCase(),m=/^E(\d{3})$/.exec(id),n=m?parseInt(m[1],10):0;
+  if(!m||n<1||n>20){$('err').textContent='Mã nhân viên không tồn tại. Thử E001 đến E020.';return}
+  if($('pw').value!=='123456'){$('err').textContent='Sai mật khẩu.';return}
+  user=n;$('err').textContent='';$('who').textContent=id;$('empName').textContent=id;
+  fT={};fS={};fY={};fQ={};$('login').classList.add('hide');$('app').classList.remove('hide');draw();
+}
+$('go').onclick=login;
+['emp','pw'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter')login()})});
+$('clr').onclick=function(){fT={};fS={};fY={};fQ={};draw()};
+$('out').onclick=function(){user=null;$('pw').value='';$('app').classList.add('hide');$('login').classList.remove('hide')};
+</script>
+</body>
+</html>
